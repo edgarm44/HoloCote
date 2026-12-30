@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { CONDITIONS } from '../lib/condition';
 ---
-<Base title="Scanner" active="scanner" description="Scanne ta carte pour retrouver sa cote et l'ajouter à ta collection.">
+<Base title="Scanner" active="scanner" description="Scanne ta carte pour retrouver sa rareté et sa cote du jour.">
   <section class="sc-hero">
     <h1>Pose ta carte.<br />On lit tout.</h1>
     <p class="sc-lead">Nom, PV, numéro, illustration : en quelques secondes, le scanner reconnaît ta carte parmi des milliers et affiche sa cote du jour. Rien n'est envoyé, tout se passe sur ton appareil (ordi ou téléphone).</p>
@@ -10,7 +10,7 @@ import { CONDITIONS } from '../lib/condition';
       <li data-step="1" class="on"><span class="st-n">1</span><span>Vise</span></li>
       <li data-step="2"><span class="st-n">2</span><span>Lecture</span></li>
       <li data-step="3"><span class="st-n">3</span><span>Vérifie</span></li>
-      <li data-step="4"><span class="st-n">4</span><span>Range</span></li>
+      <li data-step="4"><span class="st-n">4</span><span>Estime</span></li>
     </ol>
   </section>
 
@@ -102,7 +102,7 @@ import { CONDITIONS } from '../lib/condition';
       <p class="muted small" data-slot="price-note"></p>
 
       <form data-slot="form" class="confirm-form">
-        <p class="ask">C'est bien ta carte ? Ajoute-la à ta collection.</p>
+        <p class="ask">C'est bien ta carte ? Précise sa finition et son état pour affiner l'estimation.</p>
         <div class="row">
           <div class="field" data-slot="finish-field">
             <label for="finish">Finition</label>
@@ -119,19 +119,14 @@ import { CONDITIONS } from '../lib/condition';
           </div>
         </div>
         <p class="muted small" data-slot="estimate"></p>
-        <p class="muted small">Choisis bien l'état : une fois la carte rangée, il ne pourra plus être changé.</p>
         <div class="confirm-actions">
-          <button class="btn btn-primary" type="submit">Ajouter à ma collection</button>
+          <span data-slot="fav"></span>
           <button class="btn" type="button" data-slot="not-mine">Ce n'est pas ma carte</button>
           <a class="btn" data-slot="details">Voir la fiche</a>
         </div>
       </form>
-      <div data-slot="done" class="done" hidden>
-        <p><strong>Ajoutée à ta collection.</strong></p>
-        <div class="confirm-actions">
-          <button class="btn btn-primary" type="button" data-slot="again">Scanner une autre carte</button>
-          <a class="btn" data-slot="to-collection">Voir ma collection</a>
-        </div>
+      <div class="confirm-actions">
+        <button class="btn" type="button" data-slot="again">Scanner une autre carte</button>
       </div>
     </div>
   </section>
@@ -146,7 +141,7 @@ import { CONDITIONS } from '../lib/condition';
 
   <section aria-live="polite" class="candidates">
     <h2 id="cand-title" hidden>Est-ce une de ces cartes ?</h2>
-    <p id="cand-note" class="notice" hidden>Touche ta carte pour la vérifier et l'ajouter à ta collection.</p>
+    <p id="cand-note" class="notice" hidden>Touche ta carte pour la vérifier et voir sa cote.</p>
     <div id="cand" class="grid"></div>
     <div id="cand-state"></div>
   </section>
@@ -166,8 +161,8 @@ import { CONDITIONS } from '../lib/condition';
     import { getCard, priceFor, hasReverse, formatPrice, formatDate, priceAgeText, searchCards, type Card, type Finish } from '../lib/tcgdex';
     import { rarityTier, tierLabel, valueBadge, USD_TO_EUR } from '../lib/rarity';
     import { conditionFactor, type Condition } from '../lib/condition';
-    import { addItem, hasCard } from '../lib/collection';
-    import { holoCard, status, el, toast, url } from '../lib/ui';
+    import { favButton } from '../lib/favorites';
+    import { holoCard, status, el, toast, url, favInfo } from '../lib/ui';
 
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const video = $<HTMLVideoElement>('video');
@@ -260,43 +255,16 @@ import { CONDITIONS } from '../lib/condition';
       condSel.value = 'NM';
       (slot('details') as HTMLAnchorElement).href = url(`/carte/?id=${encodeURIComponent(card.id)}&lang=${c.lang}`);
       slot('form').hidden = false;
-      slot('done').hidden = true;
-      // Une carte déjà rangée ne peut pas être ajoutée une deuxième fois.
-      const owned = hasCard(card.id, c.lang);
-      const submitBtn = slot('form').querySelector<HTMLButtonElement>('button[type=submit]')!;
-      submitBtn.disabled = owned;
-      submitBtn.textContent = owned ? 'Déjà dans ton classeur' : 'Ajouter à ma collection';
-      slot('form').querySelector('.ask')!.textContent = owned
-        ? 'Cette carte est déjà dans ton classeur : chaque carte n\'y est rangée qu\'une fois.'
-        : "C'est bien ta carte ? Ajoute-la à ta collection.";
+      slot('fav').replaceChildren(favButton(card.id, c.lang, () => favInfo(card), { label: true, className: 'fav-big' }));
       refreshPrice();
+      setStep(4);
       confirmBox.hidden = false;
       confirmBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     [finishSel, condSel].forEach((s) => s.addEventListener('change', refreshPrice));
 
-    slot('form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!current) return;
-      const { card, lang } = current;
-      const added = addItem({
-        cardId: card.id,
-        lang,
-        name: card.name,
-        image: card.image,
-        setName: card.set?.name,
-        rarity: card.rarity,
-        condition: condSel.value as Condition,
-        finish: finishSel.value as Finish,
-        quantity: 1, // un scan = un exemplaire
-      });
-      if (!added) { toast('Cette carte est déjà dans ton classeur.'); return; }
-      slot('form').hidden = true;
-      slot('done').hidden = false;
-      setStep(4);
-      toast(`${card.name} ajoutée à ta collection`);
-    });
+    slot('form').addEventListener('submit', (e) => e.preventDefault());
     slot('not-mine').addEventListener('click', () => {
       confirmBox.hidden = true;
       cand.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -310,7 +278,6 @@ import { CONDITIONS } from '../lib/condition';
       setStep(1);
       if (!stream) openCamera();
     });
-    (slot('to-collection') as HTMLAnchorElement).href = url('/collection/');
 
     /* ---------- Recherche des candidats ---------- */
 

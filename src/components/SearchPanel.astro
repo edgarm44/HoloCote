@@ -40,11 +40,6 @@ const popular = [
       </div>
       <div class="chips" id="recent"></div>
     </div>
-    <div class="d-block ev-block" id="ev-block" hidden>
-      <h2 id="ev-h">Cartes de l'événement</h2>
-      <p class="muted small d-sub" id="ev-sub"></p>
-      <div class="grid" id="ev-grid"></div>
-    </div>
     <div class="d-block" id="hot-block" hidden>
       <h2>Les cartes du moment</h2>
       <p class="muted small d-sub">Les plus fortes hausses de la semaine.</p>
@@ -88,9 +83,7 @@ const popular = [
   <script>
     import { smartSearch, suggestNames, preloadSearch, recentSearches, rememberSearch, clearRecent } from '../lib/smartsearch';
     import { loadMarket, eraOf } from '../lib/market';
-    import { formatPrice, getSet, type Lang } from '../lib/tcgdex';
-    import { activeEvent, nextEvent } from '../lib/events';
-    import { VINTAGE } from '../lib/booster';
+    import { formatPrice, type Lang } from '../lib/tcgdex';
     import { cardTile, status, getLang, rememberLang, el } from '../lib/ui';
     import { mascotSvg } from '../lib/mascot';
 
@@ -128,23 +121,6 @@ const popular = [
       const chip = (e.target as HTMLElement).closest<HTMLElement>('[data-q]');
       if (chip) { input.value = chip.dataset.q!; run(chip.dataset.q!); }
     });
-    /* Événement du week-end : les plus belles cartes de l'extension à l'honneur */
-    {
-      const ev = activeEvent();
-      const t = ev?.theme ?? nextEvent()?.theme;
-      if (t) getSet(t.setId, 'fr').catch(() => null).then(async (d) => {
-        const set = d ?? (await getSet(t.setId, 'en').catch(() => null));
-        if (!set?.cards?.length) return;
-        const off = set.cardCount?.official ?? set.cards.length;
-        const n = (c: { localId: string }) => (/^\d+$/.test(c.localId) ? Number(c.localId) : 0);
-        const v = VINTAGE[t.setId];
-        const best = v ? set.cards.filter((c) => n(c) >= v.holo[0] && n(c) <= v.holo[1]) : set.cards.filter((c) => n(c) > off).slice(-12);
-        $('ev-h').textContent = ev ? `Événement en cours : ${t.name}` : `Bientôt : ${t.name}`;
-        $('ev-sub').textContent = ev ? `Les plus belles cartes de ${t.setName}, l'extension des boosters de l'événement. Ouvre tes 5 boosters avant dimanche 23 h.` : `Les plus belles cartes de ${t.setName}, à l'honneur du samedi 1 h au dimanche 23 h.`;
-        $('ev-grid').replaceChildren(...best.slice(0, 12).map((c) => cardTile({ id: c.id, localId: c.localId, name: c.name, image: c.image }, d ? 'fr' : 'en', `${t.setName} · N° ${c.localId}`)));
-        $('ev-block').hidden = !best.length;
-      });
-    }
     loadMarket().then((m) => {
       const qs = m.quotes.filter((q) => q.image);
       const tile = (q: (typeof qs)[number]) => cardTile({ id: q.id, localId: '', name: q.name, image: q.image }, q.lang, `${formatPrice(q.price, 'EUR')}${q.setName ? ` · ${q.setName}` : ''}`);
@@ -286,7 +262,6 @@ const popular = [
   <style>
     .search-panel[data-compact] .s-form { margin-top: 0; }
     .search-panel[data-compact] :global(.grid) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-    .ev-block { padding: 18px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--ev1, #ffd25a) 50%, transparent); background: linear-gradient(140deg, color-mix(in srgb, var(--ev1, #ffd25a) 12%, transparent), transparent 60%); }
     .s-form { position: relative; max-width: 760px; margin-top: 26px; }
     .s-box {
       display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 18px; border-radius: 20px;

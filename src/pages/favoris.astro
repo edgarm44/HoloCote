@@ -24,12 +24,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <span class="g-label">Budget pour toute ta chasse</span>
       <span class="g-value" id="g-budget">—</span>
       <span class="g-sub" id="g-budget-sub"></span>
-      <div class="g-bar"><span id="g-bar-fill"></span></div>
-      <span class="g-sub" id="g-fund"></span>
     </div>
     <div class="goal-side">
       <div class="g-card">
-        <span class="g-label">Déjà dans ton classeur</span>
+        <span class="g-label">Cartes suivies</span>
         <span class="g-mid" id="g-owned">—</span>
       </div>
       <div class="g-card">
@@ -114,8 +112,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     import { getFavorites, removeFavorite, setTargets, onFavoritesChange, type Favorite } from '../lib/favorites';
     import { getCard, priceFor, formatPrice } from '../lib/tcgdex';
     import { toQuote, sparkline, formatChange, changeClass, type Quote } from '../lib/market';
-    import { getItems } from '../lib/collection';
-    import { conditionFactor } from '../lib/condition';
     import { getSettings, setSettings, checkAlerts, currentAlerts, acknowledge, onAlertsChange, enableNotifications, notificationsSupported, recheckSoon, type PriceAlert } from '../lib/alerts';
     import { el, url, toast } from '../lib/ui';
 
@@ -240,22 +236,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     /* ---------- Objectif ---------- */
-    let collectionValue = 0;
     function renderGoal() {
       const all = [...rows.values()];
-      const owned = new Set(getItems().map((i) => `${i.lang}:${i.cardId}`));
-      const wanted = all.filter((r) => !owned.has(key(r.fav)));
+      const wanted = all;
       const eurRows = wanted.filter((r) => r.unit === 'EUR' && r.price !== undefined);
       const budget = eurRows.reduce((s, r) => s + r.price!, 0);
-      const ownedN = all.length - wanted.length;
       $('g-budget').textContent = all.some((r) => !r.loaded) && !eurRows.length ? '…' : fmt(budget);
-      $('g-budget-sub').textContent = `${wanted.length} carte${wanted.length > 1 ? 's' : ''} à trouver, un exemplaire de chaque.`;
-      const pctFunded = budget ? Math.min(100, (collectionValue / budget) * 100) : 0;
-      ($('g-bar-fill') as HTMLElement).style.width = `${budget ? pctFunded : 0}%`;
-      $('g-fund').textContent = collectionValue > 0 && budget > 0
-        ? (collectionValue >= budget ? `Ton classeur (${fmt(collectionValue)}) vaut plus que toute ta chasse.` : `Ton classeur (${fmt(collectionValue)}) couvre ${pctFunded.toFixed(0)} % de ta chasse.`)
-        : 'Scanne tes cartes : la valeur de ton classeur s\'affichera face à ce budget.';
-      $('g-owned').textContent = `${ownedN} sur ${all.length}`;
+      $('g-budget-sub').textContent = `${wanted.length} carte${wanted.length > 1 ? 's' : ''} suivie${wanted.length > 1 ? 's' : ''}, un exemplaire de chaque.`;
+      $('g-owned').textContent = String(all.length);
       // Bonne affaire : cours le plus en dessous de sa moyenne 30 jours.
       const deals = all.filter((r) => r.quote?.avg30 && r.price).map((r) => ({ r, gap: ((r.price! - r.quote!.avg30!) / r.quote!.avg30!) * 100 })).sort((a, b) => a.gap - b.gap);
       const deal = deals[0];
@@ -264,16 +252,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       const cheap = eurRows.sort((a, b) => a.price! - b.price!)[0];
       $('g-cheap').textContent = cheap ? cheap.fav.name : '—';
       $('g-cheap-sub').textContent = cheap ? fmt(cheap.price!) : '';
-    }
-
-    async function loadCollectionValue() {
-      const items = getItems();
-      const cards = await Promise.all(items.map((i) => getCard(i.cardId, i.lang).catch(() => null)));
-      collectionValue = items.reduce((s, it, i) => {
-        const p = cards[i] && priceFor(cards[i]!, it.finish);
-        return p && p.unit === 'EUR' ? s + p.value * conditionFactor(it.condition) * it.quantity : s;
-      }, 0);
-      renderGoal();
     }
 
     async function loadPrices() {
@@ -373,7 +351,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     render();
     renderAlerts();
     loadPrices();
-    loadCollectionValue();
     checkAlerts().catch(() => {});
   </script>
 
@@ -396,8 +373,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     .g-value { font-family: var(--font-display); font-size: clamp(2.4rem, 8vw, 3.8rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
     .g-mid { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .g-sub { color: var(--muted); font-size: 0.9rem; }
-    .g-bar { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: 10px 0 2px; }
-    .g-bar span { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--magenta)); transition: width 0.8s; }
 
     .alerts { margin-bottom: 26px; padding: clamp(18px, 3vw, 26px); border-radius: 24px; background: var(--surface); border: 1px solid var(--line); scroll-margin-top: 90px; }
     .al-head { display: flex; justify-content: space-between; gap: 14px; align-items: start; flex-wrap: wrap; margin-bottom: 14px; }

@@ -100,10 +100,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <a class="link" href={`${base}/favoris/#alertes`}>Régler mes alertes</a>
       </div>
       <div class="panel-b">
-        <div class="b-head"><h2>Tes cartes au plus haut</h2></div>
-        <p class="muted small">Cartes de ton classeur nettement au-dessus de leur moyenne du mois. Bon à savoir si tu pensais t'en séparer… ou juste pour frimer.</p>
+        <div class="b-head"><h2>Tes favoris au plus haut</h2></div>
+        <p class="muted small">Cartes que tu suis nettement au-dessus de leur moyenne du mois : mieux vaut attendre avant d'acheter.</p>
         <ul class="highs" id="highs"></ul>
-        <p class="muted small" id="highs-empty">Aucune carte de ton classeur n'est en surchauffe aujourd'hui.</p>
+        <p class="muted small" id="highs-empty">Aucun de tes favoris n'est en surchauffe aujourd'hui.</p>
       </div>
     </section>
 
@@ -140,7 +140,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     import { getCard, formatPrice, formatDate, priceAgeText, type Lang } from '../lib/tcgdex';
     import { getFavorites, addFavorite, setTargets, isFavorite, favButton, onFavoritesChange } from '../lib/favorites';
     import { currentAlerts, checkAlerts, alertText, recheckSoon, onAlertsChange } from '../lib/alerts';
-    import { getItems } from '../lib/collection';
     import { el, url, holoCard, toast } from '../lib/ui';
 
     const $ = (id: string) => document.getElementById(id)!;
@@ -227,7 +226,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     function renderFavs() {
       const favs = getFavorites();
       const byKey = new Map(all.map((a) => [key(a.q.id, a.q.lang), a]));
-      const owned = new Set(getItems().map((i) => key(i.cardId, i.lang)));
       const rows = favs.map((f) => ({ f, a: byKey.get(key(f.cardId, f.lang)) })).filter((x) => x.a) as { f: ReturnType<typeof getFavorites>[number]; a: Analysis }[];
       rows.sort((x, y) => y.a.score - x.a.score);
       $('favs-empty').hidden = favs.length > 0;
@@ -237,7 +235,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         const gap = tgt ? ((q.price - tgt) / tgt) * 100 : undefined;
         const prog = tgt ? Math.max(0, Math.min(100, (tgt / q.price) * 100)) : 0;
         return el('div', { class: 'fav-row' }, [
-          el('a', { class: 'fr-card', href: href(q) }, [thumb(q, 48), el('span', { class: 'fr-name' }, [q.name, el('small', { class: 'muted' }, [[q.setName, owned.has(key(f.cardId, f.lang)) ? 'déjà dans ton classeur' : ''].filter(Boolean).join(' · ')])])]),
+          el('a', { class: 'fr-card', href: href(q) }, [thumb(q, 48), el('span', { class: 'fr-name' }, [q.name, el('small', { class: 'muted' }, [q.setName ?? ''])])]),
           el('div', { class: 'fr-sig' }, [badge(a.verdict), el('span', { class: 'muted small' }, [`${sgn(a.vsMonth)} vs mois`])]),
           el('div', { class: 'fr-price' }, [el('strong', {}, [eur(q.price)]),
             tgt
@@ -261,7 +259,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     function renderHighs() {
       const byKey = new Map(all.map((a) => [key(a.q.id, a.q.lang), a]));
       const seen = new Set<string>();
-      const highs = getItems().map((i) => byKey.get(key(i.cardId, i.lang))).filter((a): a is Analysis => !!a && a.verdict === 'hot')
+      const highs = getFavorites().map((f) => byKey.get(key(f.cardId, f.lang))).filter((a): a is Analysis => !!a && a.verdict === 'hot')
         .filter((a) => { const k = key(a.q.id, a.q.lang); if (seen.has(k)) return false; seen.add(k); return true; });
       $('highs-empty').hidden = highs.length > 0;
       $('highs').replaceChildren(...highs.slice(0, 6).map((a) => el('li', {}, [
@@ -318,8 +316,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       try {
         const m = await loadMarket();
         const quotes = new Map(m.quotes.map((q) => [key(q.id, q.lang), q]));
-        // Favoris et cartes du classeur absents du Marché : on charge leur cote.
-        const extra = [...getFavorites().map((f) => ({ id: f.cardId, lang: f.lang })), ...getItems().map((i) => ({ id: i.cardId, lang: i.lang }))]
+        // Favoris absents du Marché : on charge leur cote.
+        const extra = getFavorites().map((f) => ({ id: f.cardId, lang: f.lang }))
           .filter((x, i, arr) => !quotes.has(key(x.id, x.lang)) && arr.findIndex((y) => y.id === x.id && y.lang === x.lang) === i)
           .slice(0, 80);
         let k = 0;

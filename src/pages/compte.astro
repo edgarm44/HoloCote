@@ -20,7 +20,6 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
       <div class="chips">
         <a class="chip coin" href="../boutique/" id="chip-coins">0 Éclat</a>
         <a class="chip" href="#quetes" id="chip-rewards" hidden></a>
-        <a class="chip gold" href="../defi/#booster" id="chip-rerolls" hidden></a>
       </div>
     </div>
   </section>
@@ -34,7 +33,7 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
       <div class="field">
         <label for="ac-pseudo">Pseudo</label>
         <input id="ac-pseudo" type="text" maxlength="20" placeholder="Ex. : Dresseur du Bourg" />
-        <p class="muted small">20 caractères maximum. Choisis un surnom, pas ton vrai nom. Il s'affiche sur le site (classement compris) et n'est jamais envoyé.</p>
+        <p class="muted small">20 caractères maximum. Choisis un surnom, pas ton vrai nom. Il s'affiche sur cette page et n'est jamais envoyé.</p>
       </div>
       <div class="wr-tabs" id="wr-tabs" role="tablist" aria-label="Catégories du personnage"></div>
       <div id="wr-slots" class="wr-slots"></div>
@@ -52,9 +51,9 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
   </section>
 
   <section class="ac-stats" aria-label="Résumé">
-    <a class="tile" href="../collection/"><span class="t-v" id="t-cards">0</span><span class="t-l">cartes au classeur</span></a>
+    <a class="tile" href="../favoris/"><span class="t-v" id="t-favs">0</span><span class="t-l">cartes en favoris</span></a>
     <a class="tile" href="#succes"><span class="t-v" id="t-badges">0</span><span class="t-l">succès (+25 XP et des Éclats)</span></a>
-    <a class="tile" href="../defi/#semaine"><span class="t-v" id="t-streak">0</span><span class="t-l">jours d'affilée au Défi</span></a>
+    <a class="tile" href="../scanner/"><span class="t-v" id="t-scans">0</span><span class="t-l">cartes scannées</span></a>
     <a class="tile" href="#quetes"><span class="t-v" id="t-quests">0</span><span class="t-l">jours de quêtes terminées</span></a>
   </section>
 
@@ -91,13 +90,13 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
         <button type="button" class="btn btn-primary" id="fx-close">Super !</button>
       </div>
     </div>
-    <p class="muted small q-note" id="q-note">Chaque quête réussie donne une récompense à récupérer : de l'XP, ou une relance du booster du jour pour la quête de jeu. Rien n'est vendu ni gagné en vrai.</p>
+    <p class="muted small q-note" id="q-note">Chaque quête réussie donne une récompense à récupérer : de l'XP et des Éclats. Rien n'est vendu ni gagné en vrai.</p>
   </section>
 
   <section class="badges" id="succes" aria-labelledby="succes-h">
     <div class="bd-head">
       <h2 id="succes-h">Succès</h2>
-      <p class="muted"><strong id="bd-count">0</strong> débloqués sur <span id="bd-total">0</span>. Remplis ton classeur, joue au Défi et fais tes quêtes pour les obtenir.</p>
+      <p class="muted"><strong id="bd-count">0</strong> débloqués sur <span id="bd-total">0</span>. Scanne, suis des cartes et fais tes quêtes pour les obtenir.</p>
     </div>
     <div class="bd-claim" id="bd-claim" hidden><span id="bd-claim-t"></span><button type="button" class="btn btn-primary" id="bd-claim-all">Tout récupérer</button></div>
     <div id="bd-groups"></div>
@@ -107,7 +106,7 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
     <div class="sv-head">
       <div>
         <h2 id="save-h">Sauvegarder ma progression</h2>
-        <p class="muted">Classeur, favoris, Défi, quêtes, succès, pseudo : tout tient dans un fichier ou un code. Garde-le précieusement, il te permet de tout retrouver sur un autre ordinateur ou après avoir effacé les données du navigateur.</p>
+        <p class="muted">Favoris, alertes, quêtes, succès, pseudo, personnage : tout tient dans un fichier ou un code. Garde-le précieusement, il te permet de tout retrouver sur un autre ordinateur ou après avoir effacé les données du navigateur.</p>
       </div>
       <p class="sv-last" id="sv-last" role="status">Jamais sauvegardé</p>
     </div>
@@ -148,15 +147,14 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
 
   <script>
     import { computeBadges, claimBadge, claimAllBadges } from '../lib/badges';
-    import { CHEST_XP, CHEST_COINS, todayQuests, questDays, claimQuest, chestState, openChest, rewardText, pendingRewards, rerolls, MAX_REROLLS } from '../lib/quests';
-    import { streak } from '../lib/progress';
-    import { countCards } from '../lib/collection';
-    import { getPseudo, setPseudo } from '../lib/leaderboard';
+    import { CHEST_XP, CHEST_COINS, todayQuests, questDays, claimQuest, chestState, openChest, rewardText, pendingRewards } from '../lib/quests';
+    import { countFavorites } from '../lib/favorites';
+    import { getPseudo, setPseudo } from '../lib/pseudo';
     import { avatarSvg, getLook, setLook, getMood, SLOTS, MOODS, nextUnlock, isUnlocked, type Look } from '../lib/avatar';
     import { levelInfo } from '../lib/level';
-    import { coins, fmtCoins, skins, potionActive } from '../lib/wallet';
+    import { coins, fmtCoins, skins } from '../lib/wallet';
     import type { Mood } from '../lib/mascot';
-    import { msToMidnight } from '../lib/mystery';
+    import { msToMidnight } from '../lib/day';
     import { el, url, toast } from '../lib/ui';
     import { downloadBackup, backupCode, previewBackup, restoreBackup, lastBackup } from '../lib/backup';
 
@@ -186,9 +184,6 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
       const p = pendingRewards();
       $('chip-rewards').hidden = p === 0;
       $('chip-rewards').textContent = `${p} récompense${p > 1 ? 's' : ''} à récupérer`;
-      const r = rerolls();
-      $('chip-rerolls').hidden = r === 0;
-      $('chip-rerolls').textContent = `${r} relance${r > 1 ? 's' : ''} du booster`;
       const p0 = getPseudo();
       $('ac-name').textContent = p0 === 'Toi' ? 'Dresseur sans nom' : p0;
     }
@@ -315,16 +310,15 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
           action.addEventListener('click', () => {
             const r = claimQuest(x.id);
             if (!r) { renderAll(); return; }
-            celebrate(`${r.reroll ? 'Relance du booster, ' : r.full ? `Réserve de relances pleine (${MAX_REROLLS}) : ` : ''}+${r.xp} XP et +${r.coins} Éclats !`);
+            celebrate(`+${r.xp} XP et +${r.coins} Éclats !`);
           });
         } else action = el('a', { class: 'btn q-go', href: url(x.href) }, ['Y aller']);
         const pct = Math.round((x.value / x.goal) * 100);
         const ico = el('span', { class: `q-ico t-${QTYPE[x.id] ?? 'game'}`, 'aria-hidden': 'true' }, []);
         ico.innerHTML = x.claimed ? QICON.ok : x.done ? QICON.done : (QICON[x.id] ?? QICON.star);
         const chips = [
-          el('span', { class: 'q-chip xp' }, [`+${potionActive() ? x.reward.xp * 2 : x.reward.xp} XP`]),
+          el('span', { class: 'q-chip xp' }, [`+${x.reward.xp} XP`]),
           el('span', { class: 'q-chip coin' }, [`+${x.reward.coins} ◆`]),
-          x.reward.reroll ? el('span', { class: 'q-chip rr' }, ['Relance du booster']) : null,
         ];
         return el('li', { class: `q ${x.done ? 'done' : ''} ${x.claimed ? 'claimed' : ''}`, style: `--p:${pct}%;--i:${i}` }, [
           ico,
@@ -437,9 +431,11 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
 
     $('bd-claim-all').addEventListener('click', () => { const n = claimAllBadges(); if (n) toast(`+${n} Éclats récupérés`); renderBadges(); });
 
+    const scanCount = () => { try { const h = JSON.parse(localStorage.getItem('holocote.scans.v1') || '[]'); return Array.isArray(h) ? h.length : 0; } catch { return 0; } };
+
     function renderAll() {
-      $('t-cards').textContent = String(countCards());
-      $('t-streak').textContent = String(streak().current);
+      $('t-favs').textContent = String(countFavorites());
+      $('t-scans').textContent = String(scanCount());
       $('t-quests').textContent = String(questDays().length);
       renderQuests();
       renderBadges();
@@ -450,7 +446,7 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
     function renderLast() {
       const t = lastBackup();
       const days = t ? Math.floor((Date.now() - t) / 864e5) : -1;
-      const has = countCards() > 0 || questDays().length > 0 || streak().best > 0;
+      const has = countFavorites() > 0 || questDays().length > 0;
       $('sv-last').textContent = t ? `Dernière sauvegarde : ${days === 0 ? 'aujourd’hui' : days === 1 ? 'hier' : `il y a ${days} jours`}` : 'Jamais sauvegardé';
       $('sv-last').classList.toggle('warn', has && (days < 0 || days > 14));
     }
@@ -473,7 +469,7 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
         const p = await previewBackup(input);
         pending = input;
         const d = new Date(p.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-        $('sv-confirm-t').textContent = `Sauvegarde du ${d} : ${p.cards} carte${p.cards > 1 ? 's' : ''} au classeur. Elle remplacera toute la progression actuelle de ce navigateur (${countCards()} carte${countCards() > 1 ? 's' : ''}).`;
+        $('sv-confirm-t').textContent = `Sauvegarde du ${d} : ${p.favs} carte${p.favs > 1 ? 's' : ''} en favoris. Elle remplacera toute la progression actuelle de ce navigateur (${countFavorites()} carte${countFavorites() > 1 ? 's' : ''} en favoris).`;
         $('sv-confirm').hidden = false;
       } catch (e) {
         toast(e instanceof Error ? e.message : 'Code ou fichier non reconnu.');
@@ -504,7 +500,6 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
     renderWardrobe();
     renderLast();
     window.addEventListener('holocote:progress', () => setTimeout(renderAll, 800));
-    window.addEventListener('holocote:collection', renderAll);
     window.addEventListener('holocote:coins', () => renderHero());
     const tick = () => {
       const ms = msToMidnight();
@@ -591,6 +586,7 @@ const DEF = { palette: 'holo', acc: 'none', aura: 'none', pose: 'wave', bg: 'non
     .ed-actions [hidden] { display: none; }
     #ed-dirty { color: var(--gold); }
 
+    .ac-theme { margin-bottom: 18px; }
     .ac-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 28px; }
     .tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color 0.2s; }
     .tile:hover { border-color: rgba(62, 240, 255, 0.5); }

@@ -1,11 +1,11 @@
-// Sauvegarde complète de la progression (classeur, favoris, Défi, quêtes, succès, pseudo...)
+// Sauvegarde complète de la progression (favoris, alertes, quêtes, succès, pseudo, personnage...)
 // sous forme de fichier ou de code à copier. Rien n'est envoyé : le fichier ou le code reste chez l'utilisateur.
-
-import { importJson } from './collection';
 
 const PREFIX = 'holocote.';
 // Copies de données publiques rechargeables : inutiles dans une sauvegarde.
 const SKIP = /^holocote\.(market|api|camera|alerts\.state)/;
+// Données des anciens jeux (classeur, Défi, boosters, événements) : retirées du site, donc ignorées.
+const OBSOLETE = /^holocote\.(collection|days|mystery|duel|predict|intrus|booster|bonus|event|evfx|tokens|rank|deckfast|potion|mystextra|view|pack)/;
 const STAMP = 'holocote.backup.v1';
 const MAX_BYTES = 3_000_000;
 
@@ -91,41 +91,36 @@ async function parse(input: string): Promise<Backup> {
   if (json.length > MAX_BYTES) throw new Error('Sauvegarde trop volumineuse.');
   let d: unknown;
   try { d = JSON.parse(json); } catch { throw new Error('Code ou fichier non reconnu.'); }
-  // Un simple export de collection (onglet Collection) est aussi accepté.
-  if (d && typeof d === 'object' && (d as { app?: string }).app === 'holocote') {
-    return { app: 'holocote-backup', version: 1, at: Date.now(), data: { 'holocote.collection.v1': json } };
-  }
   const b = d as Partial<Backup>;
   if (!b || b.app !== 'holocote-backup' || !b.data || typeof b.data !== 'object') throw new Error('Ce n’est pas une sauvegarde HoloDex.');
   const data: Record<string, string> = {};
   for (const [k, v] of Object.entries(b.data)) {
-    if (/^holocote\.[\w.]{1,60}$/.test(k) && !SKIP.test(k) && typeof v === 'string' && v.length < 1_500_000) data[k] = v;
+    if (/^holocote\.[\w.]{1,60}$/.test(k) && !SKIP.test(k) && !OBSOLETE.test(k) && typeof v === 'string' && v.length < 1_500_000) data[k] = v;
   }
   return { app: 'holocote-backup', version: 1, at: typeof b.at === 'number' ? b.at : Date.now(), data };
 }
 
 /** Aperçu d'une sauvegarde avant de la restaurer. */
-export async function previewBackup(input: string): Promise<{ at: number; cards: number; keys: number }> {
+export async function previewBackup(input: string): Promise<{ at: number; favs: number; keys: number }> {
   const b = await parse(input);
-  let cards = 0;
-  try { cards = (JSON.parse(b.data['holocote.collection.v1'] ?? '{}').items ?? []).length; } catch { /* rien */ }
-  return { at: b.at, cards, keys: Object.keys(b.data).length };
+  let favs = 0;
+  try {
+    const f = JSON.parse(b.data['holocote.favorites.v1'] ?? '[]');
+    favs = Array.isArray(f) ? f.length : Array.isArray(f?.items) ? f.items.length : 0;
+  } catch { /* rien */ }
+  return { at: b.at, favs, keys: Object.keys(b.data).length };
 }
 
 /** Remplace la progression de ce navigateur par celle de la sauvegarde. */
 export async function restoreBackup(input: string): Promise<void> {
   const b = await parse(input);
-  const col = b.data['holocote.collection.v1'];
-  const { ['holocote.collection.v1']: _, ...rest } = b.data;
   const old: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && k.startsWith(PREFIX) && !SKIP.test(k)) old.push(k);
   }
   old.forEach((k) => localStorage.removeItem(k));
-  for (const [k, v] of Object.entries(rest)) localStorage.setItem(k, v);
-  // Le classeur passe par la validation stricte de la collection.
-  if (col) importJson(col, 'replace');
+  for (const [k, v] of Object.entries(b.data)) localStorage.setItem(k, v);
   // Les succès déjà obtenus ne doivent pas tous réapparaître en notification.
   localStorage.removeItem('holocote.badges.v1');
   stamp();

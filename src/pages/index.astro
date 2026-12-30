@@ -6,34 +6,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // Index des onglets : chaque ligne dit ce qu'on y fait, en une phrase.
 const TOOLS = [
-  { href: '/scanner/', name: 'Scanner', text: 'Photographie ta carte, elle est reconnue et rangée dans ton classeur.', icon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />' },
+  { href: '/scanner/', name: 'Scanner', text: 'Photographie ta carte : elle est reconnue, avec sa rareté et sa cote.', icon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />' },
   { href: '/#recherche', name: 'Recherche', text: 'Trouve n\'importe quelle carte, même avec une faute d\'orthographe.', icon: '<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />' },
   { href: '/marche/', name: 'Marché', text: 'Les cours du jour, les plus fortes hausses et les plus fortes baisses.', icon: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />' },
   { href: '/opportunites/', name: 'Opportunités', text: 'Les cartes qui se vendent sous leur prix habituel en ce moment.', icon: '<circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" />' },
   { href: '/favoris/', name: 'Favoris', text: 'Suis les cartes qui te manquent et reçois une alerte au bon prix.', icon: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />' },
-  { href: '/collection/', name: 'Collection', text: 'Ton classeur : chaque carte, son état et la valeur de l\'ensemble.', icon: '<rect x="4" y="3" width="12" height="17" rx="2" /><path d="M8 7h4M19 6v13a2 2 0 0 1-2 2H9" />' },
-  { href: '/classement/', name: 'Classement', text: 'Ton classeur face à quatorze rivaux, de la ligue Bronze à Légende.', icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />' },
-  { href: '/compte/', name: 'Compte', text: 'Ton pseudo, tes quêtes du jour et tes succès, sans e-mail ni mot de passe.', icon: '<circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />' },
-  { href: '/evenement/', name: 'Événement', text: 'Chaque week-end, du samedi 1 h au dimanche 23 h : 5 boosters d\'une extension à thème.', icon: '<path d="M12 2l2.4 5.6L20 8.3l-4.3 3.9 1.2 5.8L12 15l-4.9 3 1.2-5.8L4 8.3l5.6-.7z" />' },
-  { href: '/boutique/', name: 'Boutique', text: 'Dépense tes Éclats : relances, boosters bonus, skins et objets exclusifs.', icon: '<path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />' },
-  { href: '/defi/', name: 'Défi du jour', text: 'Carte mystère, booster et duel : chaque jour, des cartes à gagner pour ton classeur.', icon: '<rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.9-1.1 1.6v.4M12 16.8v.01" />' },
+  { href: '/compte/', name: 'Compte', text: 'Ton personnage, tes quêtes du jour, tes succès et ta sauvegarde, sans e-mail ni mot de passe.', icon: '<circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />' },
+  { href: '/boutique/', name: 'Boutique', text: 'Dépense tes Éclats : bannières de profil et objets exclusifs pour ton personnage.', icon: '<path d="M5 8h14l-1.2 12H6.2z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />' },
 ];
 ---
 <Base title="HoloDex" active="home">
   <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
 
-  <a class="ev-band" id="ev-band" href={`${base}/evenement/`} hidden>
-    <span class="evb-fx" aria-hidden="true"></span>
-    <span class="evb-tag" id="evb-tag">Événement</span>
-    <span class="evb-main"><strong id="evb-title">Événement du week-end</strong><span id="evb-sub"></span></span>
-    <span class="evb-packs" id="evb-packs" aria-hidden="true"></span>
-    <span class="evb-cta" id="evb-cta">Ouvrir</span>
-  </a>
-
   <section class="hero">
     <div class="hero-text">
       <h1 class="mega"><span class="w">Sors</span> <span class="w">tes</span> <span class="w">cartes.</span><br /><span class="w">On</span> <span class="w">s'occupe</span> <span class="w">de&nbsp;la&nbsp;cote.</span></h1>
-      <p class="lead">Scanne une carte Pokémon et découvre sa rareté et sa cote du jour. Suis le marché, guette le bon prix et range tout dans ton classeur.</p>
+      <p class="lead">Scanne une carte Pokémon et découvre sa rareté et sa cote du jour. Suis le marché et guette le bon prix grâce aux favoris et aux alertes.</p>
 
       <form class="hero-search" action={`${base}/recherche/`} method="get" role="search">
         <label class="sr-only" for="hq">Nom de la carte</label>
@@ -85,20 +73,6 @@ const TOOLS = [
   <section class="today" data-reveal aria-labelledby="today-h">
     <h2 id="today-h" class="sec-title">Aujourd'hui</h2>
     <div class="today-grid">
-      <a class="day day-defi" href={`${base}/defi/`}>
-        <span class="mini-card" aria-hidden="true"><span>?</span></span>
-        <div class="day-body">
-          <h3>Défi du jour <span class="muted" id="defi-n"></span></h3>
-          <span class="ev-chip" id="ev-chip" hidden></span>
-          <p id="defi-text">Une carte mystère, un booster et un duel : des cartes à gagner chaque jour.</p>
-          <ul class="games" id="games">
-            <li data-g="m"><i aria-hidden="true"></i><span>Carte mystère</span><b>à jouer</b></li>
-            <li data-g="b"><i aria-hidden="true"></i><span>Booster</span><b>à ouvrir</b></li>
-            <li data-g="d"><i aria-hidden="true"></i><span>Duel</span><b>à jouer</b></li>
-          </ul>
-          <span class="day-cta" id="defi-cta">Jouer</span>
-        </div>
-      </a>
       <a class="day day-quests" href={`${base}/compte/#quetes`}>
         <div class="day-body">
           <h3>Mes quêtes <span class="muted" id="q-count">0/3</span> <span class="q-lvl" id="q-lvl">Niv. 1</span></h3>
@@ -117,14 +91,6 @@ const TOOLS = [
             <span class="opp-gap" id="opp-gap"></span>
           </div>
           <span class="day-cta">Toutes les opportunités</span>
-        </div>
-      </a>
-      <a class="day day-rank" href={`${base}/classement/`}>
-        <div class="day-body">
-          <h3>Ton classement</h3>
-          <p class="rank-big" id="rank-big">?</p>
-          <p id="rank-text">Ton classeur affronte quatorze rivaux. Où te places-tu ?</p>
-          <span class="day-cta">Voir le classement</span>
         </div>
       </a>
     </div>
@@ -158,26 +124,21 @@ const TOOLS = [
     <ol class="how-steps">
       <li><h3>Vise</h3><p>Ouvre le scanner et pose ta carte bien à plat dans le cadre.</p></li>
       <li><h3>Découvre</h3><p>HoloDex reconnaît la carte et affiche sa rareté et sa cote du jour.</p></li>
-      <li><h3>Range</h3><p>Ajoute-la à ton classeur, ou mets une étoile sur celles qui te manquent.</p></li>
+      <li><h3>Suis</h3><p>Mets une étoile sur la carte et fixe ton prix : HoloDex te prévient dès qu'elle l'atteint.</p></li>
     </ol>
   </section>
 
   <section class="final" data-reveal>
     <div class="final-coti" set:html={mascotSvg('happy', 120, 'Coti, la mascotte de HoloDex, te salue')} />
     <h2>Zéro compte. Zéro pub.<br />Tes cartes restent chez toi.</h2>
-    <p>Ton classeur, tes favoris et tes scans sont gardés dans ton navigateur. Personne d'autre ne les voit.</p>
-    <a class="btn btn-primary btn-xl" href={`${base}/scanner/`}>Scanner ma première carte</a>
+    <p>Tes favoris, tes alertes et tes scans sont gardés dans ton navigateur. Personne d'autre ne les voit.</p>
+    <a class="btn btn-primary btn-xl" href={`${base}/scanner/`}>Scanner une carte</a>
   </section>
 
   <script>
     import { loadMarket, ticker, formatChange, changeClass, type Quote } from '../lib/market';
     import { analyse } from '../lib/opportunity';
     import { formatPrice } from '../lib/tcgdex';
-    import { countCards } from '../lib/collection';
-    import { todayNumber, getDay } from '../lib/mystery';
-    import { getLog, streak } from '../lib/progress';
-    import { getBooster } from '../lib/booster';
-    import { activeEvent, nextEvent, packsLeft, fmtDuration } from '../lib/events';
     import { todayQuests, pendingRewards, rewardText } from '../lib/quests';
     import { levelInfo } from '../lib/level';
     import { holoCard, attachTilt, el, url } from '../lib/ui';
@@ -196,62 +157,7 @@ const TOOLS = [
     const eur = (v: number) => formatPrice(v, 'EUR');
     document.querySelectorAll<HTMLElement>('.fan-card').forEach(attachTilt);
 
-    /* Défi du jour : état des trois jeux, sans rien dévoiler de la carte. */
-    const n = todayNumber();
-    const day = getDay(n);
-    $('defi-n').textContent = `n° ${n}`;
-    const ev = activeEvent();
-    const ne = ev ? null : nextEvent();
-    /* Bandeau d'événement animé en haut de l'accueil */
-    {
-      const band = $('ev-band') as HTMLAnchorElement;
-      const t = ev?.theme ?? ne?.theme;
-      if (t) {
-        band.style.setProperty('--c1', t.colors[0]); band.style.setProperty('--c2', t.colors[1]); band.style.setProperty('--c3', t.colors[2]);
-        band.dataset.decor = t.decor;
-        if (ev) {
-          const left = packsLeft(ev);
-          $('evb-tag').textContent = ev.lastDay ? 'Dernier jour' : 'Événement en cours';
-          $('evb-title').textContent = `${t.name} : ${left ? `${left} booster${left > 1 ? 's' : ''} ${t.setName} à ouvrir` : 'tous tes boosters sont ouverts'}`;
-          $('evb-sub').textContent = `${t.tagline} Fin dans ${fmtDuration(ev.endsIn)}.`;
-          $('evb-cta').textContent = left ? 'Ouvrir mes boosters' : 'Voir mes cartes';
-          $('evb-packs').replaceChildren(...Array.from({ length: 5 }, (_, i) => el('i', { class: i < 5 - left ? 'used' : '', style: `--i:${i}` })));
-          band.classList.add('live');
-        } else if (ne) {
-          $('evb-tag').textContent = 'Bientôt';
-          $('evb-title').textContent = `${t.name} ${ne.inDays === 1 ? 'demain' : `dans ${ne.inDays} jours`}`;
-          $('evb-sub').textContent = `5 boosters ${t.setName} (${t.year}) à ouvrir du samedi 1 h au dimanche 23 h. Début dans ${fmtDuration(ne.startsIn)}.`;
-          $('evb-cta').textContent = 'Voir l’événement';
-        }
-        const fx = band.querySelector('.evb-fx')!;
-        for (let i = 0; i < 18; i++) { const sp = el('i', { style: `--x:${Math.random() * 100}%;--d:${(3 + Math.random() * 4).toFixed(1)}s;--delay:${(-Math.random() * 6).toFixed(1)}s` }); fx.append(sp); }
-        band.hidden = false;
-      }
-    }
-    if (ev || (ne && ne.inDays <= 2)) {
-      $('ev-chip').textContent = ev ? (packsLeft(ev) ? `Événement : ${packsLeft(ev)} booster${packsLeft(ev) > 1 ? 's' : ''} ${ev.theme.setName} à ouvrir !` : `Événement ${ev.theme.name} : tous tes boosters sont ouverts`) : `${ne!.theme.name} ${ne!.inDays === 1 ? 'demain' : `dans ${ne!.inDays} jours`}`;
-      $('ev-chip').hidden = false;
-    }
     function renderToday() {
-      const log = getLog()[n] ?? {};
-      const st = streak();
-      const set = (g: string, done: boolean, label: string) => {
-        const li = document.querySelector<HTMLElement>(`#games [data-g="${g}"]`)!;
-        li.classList.toggle('ok', done);
-        li.querySelector('b')!.textContent = label;
-      };
-      set('m', !!day.done, day.done ? (day.won ? `trouvée en ${day.guesses.length}` : 'ratée') : day.guesses.length ? `${6 - day.guesses.length} essais restants` : 'à jouer');
-      const b = getBooster();
-      set('b', !!b?.opened, b?.claimed ? 'carte gagnée' : b?.opened ? 'ouvert' : 'à ouvrir');
-      set('d', !!log.d, log.d === 'ok' ? 'gagné' : log.d === 'ko' ? 'perdu' : 'à jouer');
-      const left = [!day.done, !b?.opened, !log.d].filter(Boolean).length;
-      $('defi-text').textContent = left === 0
-        ? 'Tout est joué pour aujourd’hui. Nouveau défi à minuit.'
-        : st.current > 0 && !st.playedToday
-          ? `Ta série de ${st.current} jour${st.current > 1 ? 's' : ''} t’attend : joue un jeu pour la garder.`
-          : `${left} jeu${left > 1 ? 'x' : ''} à jouer aujourd’hui${st.current > 1 ? ` · série de ${st.current} jours` : ''}.`;
-      $('defi-cta').textContent = left === 0 ? 'Voir mes résultats' : left === 3 ? 'Jouer' : 'Continuer';
-
       const q = todayQuests();
       const done = q.filter((x) => x.done).length;
       $('q-count').textContent = `${done}/3`;
@@ -261,21 +167,11 @@ const TOOLS = [
       $('q-lvl').textContent = `Niv. ${lv.level}`;
       $('q-streak').textContent = pend
         ? `${pend} récompense${pend > 1 ? 's' : ''} à récupérer dans ton compte !`
-        : done === 3 ? 'Quêtes terminées. Nouvelles quêtes à minuit.' : `Chaque quête rapporte de l’XP ou une relance du booster (${rewardText(q[0].reward)} pour la première).`;
+        : done === 3 ? 'Quêtes terminées. Nouvelles quêtes à minuit.' : `Chaque quête rapporte de l’XP et des Éclats (${rewardText(q[0].reward)} pour la première).`;
       $('q-streak').classList.toggle('pend', pend > 0);
     }
     renderToday();
     window.addEventListener('holocote:progress', () => setTimeout(renderToday, 300));
-
-    /* Classement : dernier rang connu (calculé sur la page Classement). */
-    let rank = 0;
-    try { rank = Number(localStorage.getItem('holocote.rank.v1')) || 0; } catch { /* rien */ }
-    if (rank) {
-      $('rank-big').textContent = `${rank}${rank === 1 ? 'er' : 'e'}`;
-      $('rank-text').textContent = `sur 15 à ta dernière visite. ${countCards() ? 'Chaque carte scannée peut te faire grimper.' : 'Scanne tes cartes pour grimper.'}`;
-    } else if (!countCards()) {
-      $('rank-text').textContent = 'Scanne tes premières cartes et découvre ta place face aux quatorze rivaux.';
-    }
 
     /* Apparition des sections au défilement */
     const io = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -358,35 +254,6 @@ const TOOLS = [
     .aurora span:nth-child(2) { background: #ff4fd8; top: -10vmax; right: -30vmax; animation-delay: -9s; }
     .aurora span:nth-child(3) { background: #8a7bff; bottom: -40vmax; left: 20vmax; animation-delay: -17s; opacity: 0.12; }
     @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
-
-    /* ---------- Bandeau d'événement ---------- */
-    .ev-band { --c1: #ffd25a; --c2: #ff8a3d; --c3: #2a1a08; position: relative; overflow: hidden; display: flex; align-items: center; gap: 16px; margin: 16px 0 0; padding: 16px 20px; border-radius: 22px;
-      text-decoration: none; color: var(--text); border: 1px solid color-mix(in srgb, var(--c1) 60%, transparent);
-      background: linear-gradient(110deg, color-mix(in srgb, var(--c3) 92%, transparent), color-mix(in srgb, var(--c2) 30%, transparent) 50%, color-mix(in srgb, var(--c3) 92%, transparent)); background-size: 220% 100%;
-      animation: band-in 0.7s cubic-bezier(.2,.9,.3,1.2) both; transition: transform 0.25s, box-shadow 0.25s; isolation: isolate; }
-    .ev-band[hidden] { display: none; }
-    .ev-band.live { animation: band-in 0.7s cubic-bezier(.2,.9,.3,1.2) both, band-flow 6s linear infinite, band-glow 2.4s ease-in-out infinite; }
-    .ev-band:hover { transform: translateY(-2px); box-shadow: 0 12px 40px color-mix(in srgb, var(--c1) 35%, transparent); }
-    @keyframes band-in { from { opacity: 0; transform: translateY(-14px) scale(0.98); } }
-    @keyframes band-flow { to { background-position: -220% 0; } }
-    @keyframes band-glow { 50% { box-shadow: 0 0 34px color-mix(in srgb, var(--c1) 40%, transparent); } }
-    .evb-fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-    .evb-fx :global(i) { position: absolute; left: var(--x); bottom: -10px; width: 6px; height: 6px; border-radius: 50%; background: var(--c1); opacity: 0.7; box-shadow: 0 0 8px var(--c1); animation: evb-rise var(--d) linear infinite var(--delay); }
-    .ev-band[data-decor='jungle'] .evb-fx :global(i) { border-radius: 0 100% 0 100%; width: 12px; height: 7px; }
-    .ev-band[data-decor='kanto'] .evb-fx :global(i), .ev-band[data-decor='vintage'] .evb-fx :global(i) { clip-path: polygon(50% 0, 61% 35%, 100% 35%, 68% 57%, 79% 100%, 50% 72%, 21% 100%, 32% 57%, 0 35%, 39% 35%); width: 10px; height: 10px; border-radius: 0; }
-    @keyframes evb-rise { to { transform: translateY(-110px) rotate(200deg); opacity: 0; } }
-    .evb-tag { flex: 0 0 auto; padding: 5px 12px; border-radius: 999px; background: var(--c1); color: #0a0812; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
-    .ev-band.live .evb-tag { animation: tag-pulse 1.4s ease-in-out infinite; }
-    @keyframes tag-pulse { 50% { transform: scale(1.06); } }
-    .evb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-    .evb-main strong { font-family: var(--font-display); font-size: clamp(1rem, 2.4vw, 1.3rem); }
-    .evb-main span { color: #e9e4ff; font-size: 0.88rem; }
-    .evb-packs { display: flex; gap: 5px; }
-    .evb-packs :global(i) { width: 18px; height: 28px; border-radius: 4px; background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); animation: pack-bob 2.6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.15s); }
-    .evb-packs :global(i.used) { opacity: 0.25; animation: none; }
-    @keyframes pack-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
-    .evb-cta { flex: 0 0 auto; padding: 10px 16px; border-radius: 14px; background: #fff; color: #0a0812; font-weight: 800; }
-    @media (max-width: 720px) { .ev-band { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; } .evb-main { width: 100%; } .evb-packs { display: none; } .evb-cta { width: 100%; text-align: center; } }
 
     /* Apparitions */
     [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.8,.2,1); }
@@ -493,16 +360,7 @@ const TOOLS = [
     /* ---------- Aujourd'hui ---------- */
     .today-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
     @media (min-width: 900px) { .today-grid { grid-template-columns: 1.2fr 1fr; } }
-    .games, .q-mini { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
-    .games li, .q-mini :global(li) { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; }
-    .games i, .q-mini :global(i) { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); }
-    .games li.ok i, .q-mini :global(li.ok i) { border-color: var(--up); background: var(--up); box-shadow: inset 0 0 0 3px var(--bg-2); }
-    .games span, .q-mini :global(span) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .games b, .q-mini :global(b) { font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
-    .games li.ok b { color: var(--up); }
     .q-mini :global(li.ok span) { color: var(--muted); text-decoration: line-through; }
-    .ev-chip { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--gold); color: #0a0812; font-weight: 800; font-size: 0.78rem; }
-    .ev-chip[hidden] { display: none; }
     .q-lvl { margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; color: #0a0812; background: var(--holo); vertical-align: middle; font-family: var(--font-body); }
     .day p:global(.pend) { color: var(--up); font-weight: 700; }
     .day-quests { background: linear-gradient(160deg, rgba(62, 240, 255, 0.07), transparent 60%), var(--bg-2); }
@@ -514,11 +372,6 @@ const TOOLS = [
     .day h3 .muted { font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; }
     .day p { margin: 0; color: var(--muted); }
     .day-cta { margin-top: auto; padding-top: 6px; font-weight: 700; color: var(--cyan); }
-    .day-defi { background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, var(--holo) border-box; border: 1px solid transparent; }
-    .mini-card { flex: 0 0 auto; width: 84px; aspect-ratio: 245 / 342; border-radius: 8px; display: grid; place-items: center; align-self: center;
-      background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px), linear-gradient(160deg, #241d4a, #120f26);
-      border: 2px solid rgba(255, 210, 90, 0.6); transform: rotate(-6deg); }
-    .mini-card span { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; color: var(--gold); }
     .opp-line { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: rgba(61, 255, 168, 0.06); border: 1px solid rgba(61, 255, 168, 0.3); }
     .opp-thumb { width: 40px; aspect-ratio: 245 / 342; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
     .opp-thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
@@ -526,7 +379,6 @@ const TOOLS = [
     .opp-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .opp-info span { color: var(--gold); font-weight: 700; font-size: 0.9rem; }
     .opp-gap { color: var(--up); font-weight: 800; font-size: 0.85rem; white-space: nowrap; }
-    .rank-big { font-family: var(--font-display); font-weight: 800; font-size: 3.2rem !important; line-height: 1; color: var(--text) !important; letter-spacing: -0.04em; }
 
     /* ---------- Ça grimpe ---------- */
     .riser-grid { display: grid; gap: 18px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -578,7 +430,7 @@ const TOOLS = [
     .final p { color: var(--muted); max-width: 34em; margin: 0 auto 26px; }
 
     @media (prefers-reduced-motion: reduce) {
-      .halo, .aurora span, .ev-band, .ev-band *, .mega .w, .lead, .hero-search, .cta { animation: none !important; }
+      .halo, .aurora span, .mega .w, .lead, .hero-search, .cta { animation: none !important; }
       [data-reveal] { opacity: 1; transform: none; transition: none; }
     }
   </style>

@@ -14,8 +14,8 @@ export function xpForLevel(level: number): number {
 }
 
 const TITLES: [number, string][] = [
-  [1, 'Dresseur débutant'], [3, 'Dresseur'], [5, 'Collectionneur'], [8, 'Expert des cotes'],
-  [12, 'Maître du classeur'], [16, 'Champion'], [20, 'Légende holo'],
+  [1, 'Dresseur débutant'], [3, 'Dresseur'], [5, 'Explorateur'], [8, 'Expert des cotes'],
+  [12, 'Analyste'], [16, 'Champion'], [20, 'Légende holo'],
 ];
 export const titleFor = (level: number) => [...TITLES].reverse().find(([l]) => level >= l)![1];
 

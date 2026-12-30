@@ -90,18 +90,6 @@ import Base from '../layouts/Base.astro';
     <div class="heat-grid" id="heat-grid"></div>
   </section>
 
-  <section class="panel portfolio" id="portfolio" hidden>
-    <div>
-      <p class="eyebrow">Mon portefeuille</p>
-      <h2 id="pf-value">—</h2>
-      <p class="muted small" id="pf-detail"></p>
-    </div>
-    <div class="pf-chg">
-      <span id="pf-chg">—</span>
-      <span class="muted small">vs moyenne 30 jours</span>
-    </div>
-  </section>
-
   <section class="board" id="board" hidden>
     <div class="board-bar">
       <div class="chips" role="group" aria-label="Filtrer par époque">
@@ -149,8 +137,6 @@ import Base from '../layouts/Base.astro';
     import { normalize } from '../lib/cardindex';
     import { formatPrice, formatDate, priceAgeText, getCard, type Card } from '../lib/tcgdex';
     import { indexSeries } from '../lib/history';
-    import { getItems } from '../lib/collection';
-    import { conditionFactor } from '../lib/condition';
     import { el, url, favForBrief } from '../lib/ui';
 
     const $ = (id: string) => document.getElementById(id)!;
@@ -302,30 +288,6 @@ import Base from '../layouts/Base.astro';
       $('heat').hidden = false;
     }
 
-    async function renderPortfolio() {
-      const items = getItems().filter((i) => i.finish === 'normal');
-      if (!items.length) return;
-      let now = 0, then = 0, counted = 0;
-      const cards = await Promise.all(items.map((i) => getCard(i.cardId, i.lang).catch(() => null as Card | null)));
-      items.forEach((it, idx) => {
-        const c = cards[idx];
-        const q = c && toQuote(c, it.lang, 'legend');
-        if (!q || !q.avg30) return;
-        const f = conditionFactor(it.condition) * it.quantity;
-        now += q.price * f;
-        then += q.avg30 * f;
-        counted += it.quantity;
-      });
-      if (!counted) return;
-      const p = ((now - then) / then) * 100;
-      $('pf-value').textContent = eur(now);
-      $('pf-detail').textContent = `${counted} carte${counted > 1 ? 's' : ''} de ta collection avec une cote Cardmarket (versions normales).`;
-      const c = $('pf-chg');
-      c.textContent = formatChange(p);
-      c.className = `big-chg ${changeClass(p)}`;
-      $('portfolio').hidden = false;
-    }
-
     let loadedAt = 0;
     const agoText = () => {
       if (!loadedAt) return 'Chargement…';
@@ -397,7 +359,6 @@ import Base from '../layouts/Base.astro';
       renderHeat();
       $('board').hidden = false;
       renderBoard();
-      renderPortfolio();
     }
 
     document.querySelectorAll<HTMLButtonElement>('[data-group]').forEach((b) =>
@@ -542,15 +503,6 @@ import Base from '../layouts/Base.astro';
       text-decoration: none; color: var(--text); padding: 6px; border-radius: 10px;
     }
     .mover :global(li a:hover) { background: var(--surface-2); }
-
-    .portfolio {
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
-      border-color: rgba(255, 210, 90, 0.3);
-      background: radial-gradient(circle at 90% 50%, rgba(255, 210, 90, 0.1), transparent 60%), var(--surface);
-    }
-    .portfolio h2 { margin: 0; font-size: 1.8rem; }
-    .portfolio p { margin: 4px 0 0; }
-    .pf-chg { display: flex; flex-direction: column; align-items: flex-end; }
 
     .board-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .board-bar select { width: auto; }

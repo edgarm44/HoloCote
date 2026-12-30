@@ -6,9 +6,9 @@ interface Props {
   title: string;
   description?: string;
   noindex?: boolean;
-  active?: 'home' | 'search' | 'market' | 'scanner' | 'favorites' | 'ranking' | 'collection' | 'mystery' | 'deals' | 'account' | 'event' | 'shop' | 'legal';
+  active?: 'home' | 'search' | 'market' | 'scanner' | 'favorites' | 'deals' | 'account' | 'shop' | 'legal';
 }
-const { title, description = 'Cote et rareté de tes cartes Pokémon, scanner gratuit, marché du jour et collection privée. Site de fan non officiel.', active, noindex = false } = Astro.props;
+const { title, description = 'Cote et rareté de tes cartes Pokémon, scanner gratuit, marché du jour et alertes de prix. Site de fan non officiel.', active, noindex = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Onglets. « extra » : rangés dans le menu « Plus » de la barre du bas sur téléphone.
 const NAV = [
@@ -16,12 +16,9 @@ const NAV = [
   { key: 'market', href: '/marche/', label: 'Marché', icon: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />' },
   { key: 'deals', href: '/opportunites/', label: 'Opportunités', icon: '<circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" />', extra: true },
   { key: 'scanner', href: '/scanner/', label: 'Scanner', icon: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />' },
-  { key: 'collection', href: '/collection/', label: 'Collection', icon: '<rect x="4" y="3" width="12" height="17" rx="2" /><path d="M8 7h4M19 6v13a2 2 0 0 1-2 2H9" />', badge: 'nav-count' },
   { key: 'favorites', href: '/favoris/', label: 'Favoris', icon: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />', badge: 'fav-count', extra: true },
-  { key: 'ranking', href: '/classement/', label: 'Classement', icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />', extra: true },
   { key: 'account', href: '/compte/', label: 'Compte', icon: '<circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" />', badge: 'acc-count', extra: true },
   { key: 'shop', href: '/boutique/', label: 'Boutique', icon: '<path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2" />', extra: true },
-  { key: 'mystery', href: '/defi/', label: 'Défi', icon: '<rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.9-1.1 1.6v.4M12 16.8v.01" />' },
 ] as const;
 const extraActive = NAV.some((n) => 'extra' in n && n.extra && n.key === active);
 const fullTitle = title === 'HoloDex' ? 'HoloDex — la cote de tes cartes Pokémon' : `${title} · HoloDex`;
@@ -89,16 +86,6 @@ const ogImage = new URL(`${base}/og.png`, Astro.site).href;
       </div>
     </header>
 
-    <div class="ev-ribbon" id="ev-ribbon" hidden>
-      <a class="evr-main" id="evr-link" href={`${base}/evenement/`}>
-        <span class="evr-tag" id="evr-tag">Événement</span>
-        <span class="evr-txt" id="evr-txt"></span>
-        <span class="evr-go">Ouvrir</span>
-      </a>
-      <button type="button" class="evr-fx" id="evr-fx" aria-pressed="true" title="Activer ou couper les animations de l'événement">Animations</button>
-    </div>
-    <div class="ev-fx" id="ev-fx" aria-hidden="true"></div>
-
     <div class="net-banner" id="net-banner" hidden role="status">
       <span id="net-text">La base de cartes TCGdex ne répond pas pour l'instant. Tu vois les dernières données gardées par ton navigateur ; certaines cartes ou cotes peuvent manquer.</span>
       <button type="button" class="net-retry" id="net-retry">Réessayer</button>
@@ -131,134 +118,25 @@ const ogImage = new URL(`${base}/og.png`, Astro.site).href;
     </footer>
 
     <script>
-      import { countCards } from '../lib/collection';
       import { countFavorites, onFavoritesChange } from '../lib/favorites';
       import { checkAlerts, currentAlerts, onAlertsChange, alertText } from '../lib/alerts';
       import { newlyUnlocked } from '../lib/badges';
       import { recordVisit, checkQuestsDone, todayQuests, rewardText, pendingRewards } from '../lib/quests';
       import { levelInfo } from '../lib/level';
       import { unlocksAt } from '../lib/avatar';
-      import { todayNumber } from '../lib/mystery';
+      import { todayNumber } from '../lib/day';
       import { addCoins } from '../lib/wallet';
-      import { activeEvent, packsLeft, fmtDuration, THEMES, type EventTheme } from '../lib/events';
       // TCGdex n'a pas toutes les images en français : si une image FR manque, on essaie la version anglaise.
       document.addEventListener('error', (e) => {
         const img = e.target as HTMLImageElement;
         if (!(img instanceof HTMLImageElement) || img.dataset.fbk) return;
         if (/assets\.tcgdex\.net\/fr\//.test(img.src)) { img.dataset.fbk = '1'; img.src = img.src.replace('/fr/', '/en/'); }
       }, true);
-      // Événement du week-end : il habille tout le site (couleurs, bandeau, particules qui tombent des onglets).
-      // Aperçu possible en semaine : ?apercu=jungle (ou base, fossil, mega, kanto, prism, volt, shadow), ?apercu=off pour arrêter.
-      {
-        const qp = new URLSearchParams(location.search).get('apercu');
-        try { if (qp === 'off') sessionStorage.removeItem('holocote.apercu'); else if (qp && THEMES.some((t) => t.id === qp)) sessionStorage.setItem('holocote.apercu', qp); } catch { /* rien */ }
-        let preview: string | null = null;
-        try { preview = sessionStorage.getItem('holocote.apercu'); } catch { /* rien */ }
-        const ev = activeEvent();
-        const theme: EventTheme | undefined = ev?.theme ?? THEMES.find((t) => t.id === preview);
-        if (theme) {
-          const root = document.documentElement;
-          root.dataset.event = theme.decor;
-          root.style.setProperty('--ev1', theme.colors[0]);
-          root.style.setProperty('--ev2', theme.colors[1]);
-          root.style.setProperty('--ev3', theme.colors[2]);
-          const ribbon = document.getElementById('ev-ribbon')!;
-          const left = ev ? packsLeft(ev) : 5;
-          document.getElementById('evr-tag')!.textContent = ev ? (ev.lastDay ? 'Dernier jour' : 'Événement') : 'Aperçu';
-          document.getElementById('evr-txt')!.textContent = ev
-            ? (innerWidth < 720
-              ? `${left ? `${left} booster${left > 1 ? 's' : ''} à ouvrir` : 'Boosters ouverts'} · fin ${fmtDuration(ev.endsIn)}`
-              : `${theme.name} · ${left ? `${left} booster${left > 1 ? 's' : ''} ${theme.setName} à ouvrir` : 'tous tes boosters sont ouverts'} · fin dans ${fmtDuration(ev.endsIn)}`)
-            : `${theme.name} · aperçu du thème (l'événement a lieu du samedi 1 h au dimanche 23 h)`;
-          if (/\/evenement\/?$/.test(location.pathname)) ribbon.classList.add('here');
-          // L'accueil a déjà son grand bandeau d'événement.
-          const isHome = location.pathname.replace(/\/+$/, '') === (document.querySelector('link[rel="icon"]')?.getAttribute('href') ?? '').replace(/\/favicon\.svg$/, '');
-          // Ni sur l'accueil (grand bandeau dédié), ni sur la page Événement elle-même.
-          ribbon.hidden = isHome || /\/evenement\/?$/.test(location.pathname);
-          const fxBox = document.getElementById('ev-fx')!;
-          const fxBtn = document.getElementById('evr-fx')!;
-          const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          let on = !reduce;
-          try { if (localStorage.getItem('holocote.evfx.v1') === 'off') on = false; } catch { /* rien */ }
-          const spawn = () => {
-            const rich = theme.decor === 'jungle' || theme.decor === 'vintage';
-            const n = innerWidth < 720 ? (rich ? 14 : 9) : (rich ? 30 : 16);
-            const amb = document.createElement('div');
-            amb.className = `ev-amb ev-amb-${theme.decor}`;
-            amb.innerHTML = '<b></b><b></b><b></b>';
-            fxBox.replaceChildren(amb, ...Array.from({ length: n }, (_, i) => {
-              const p = document.createElement('i');
-              p.className = `evp evp-${theme.decor}`;
-              p.style.setProperty('--x', `${(i / n) * 100 + Math.random() * (100 / n)}%`);
-              p.style.setProperty('--d', `${(7 + Math.random() * 8).toFixed(1)}s`);
-              p.style.setProperty('--delay', `${(-Math.random() * 14).toFixed(1)}s`);
-              p.style.setProperty('--s', (0.6 + Math.random() * 0.9).toFixed(2));
-              p.style.setProperty('--sway', `${Math.round(-90 + Math.random() * 180)}px`);
-              p.style.setProperty('--r0', `${Math.round(Math.random() * 360)}deg`);
-              p.style.setProperty('--spin', `${(1.8 + Math.random() * 2.4).toFixed(1)}s`);
-              return p;
-            }));
-          };
-          const apply = () => {
-            fxBtn.setAttribute('aria-pressed', String(on));
-            fxBtn.textContent = on ? 'Animations : oui' : 'Animations : non';
-            fxBtn.setAttribute('aria-label', on ? 'Couper les animations de l’événement' : 'Activer les animations de l’événement');
-            root.classList.toggle('ev-still', !on);
-            if (on) spawn(); else fxBox.replaceChildren();
-          };
-          // Gerbes d'étincelles au clic, traînée au passage de la souris, éclairs et étoiles filantes selon le thème.
-          const burst = document.createElement('div');
-          burst.className = 'ev-burst';
-          burst.setAttribute('aria-hidden', 'true');
-          document.body.append(burst);
-          const puff = (x: number, y: number, n: number, dist: number, cls = '') => {
-            for (let i = 0; i < n; i++) {
-              const b = document.createElement('i');
-              b.className = `evb evb-${theme.decor} ${cls}`;
-              b.style.left = `${x}px`; b.style.top = `${y}px`;
-              b.style.setProperty('--a', `${Math.round((i / n) * 360 + Math.random() * 30)}deg`);
-              b.style.setProperty('--d', `${Math.round(dist * (0.6 + Math.random() * 0.8))}px`);
-              b.style.setProperty('--r', `${Math.round(Math.random() * 360)}deg`);
-              burst.append(b);
-              setTimeout(() => b.remove(), 900);
-            }
-          };
-          document.addEventListener('pointerdown', (e) => { if (on && burst.childElementCount < 80) puff(e.clientX, e.clientY, 12, 90); });
-          let lastMove = 0;
-          if (matchMedia('(pointer: fine)').matches) document.addEventListener('pointermove', (e) => {
-            const t = performance.now();
-            if (!on || t - lastMove < 55 || burst.childElementCount > 40) return;
-            lastMove = t;
-            puff(e.clientX, e.clientY, 1, 26, 'trail');
-          }, { passive: true });
-          const sky = () => {
-            if (!on || document.hidden) return;
-            if (theme.decor === 'mega' || theme.decor === 'volt') {
-              const f = document.createElement('div');
-              f.className = 'ev-bolt';
-              f.style.left = `${8 + Math.random() * 80}%`;
-              f.style.setProperty('--tilt', `${Math.round(-12 + Math.random() * 24)}deg`);
-              burst.append(f);
-              setTimeout(() => f.remove(), 700);
-            } else if (theme.decor === 'prism' || theme.decor === 'kanto' || theme.decor === 'vintage' || theme.decor === 'shadow') {
-              const f = document.createElement('div');
-              f.className = `ev-shoot ev-shoot-${theme.decor}`;
-              f.style.top = `${10 + Math.random() * 40}%`;
-              burst.append(f);
-              setTimeout(() => f.remove(), 1400);
-            }
-          };
-          setInterval(sky, 7000);
-          setTimeout(sky, 2500);
-          fxBtn.addEventListener('click', () => { on = !on; try { localStorage.setItem('holocote.evfx.v1', on ? 'on' : 'off'); } catch { /* rien */ } apply(); });
-          apply();
-        }
-      }
       // Base de cartes injoignable : bandeau discret au lieu de pages vides.
       const net = document.getElementById('net-banner')!;
       const showNet = (offline: boolean) => {
         document.getElementById('net-text')!.textContent = offline
-          ? 'Pas de connexion Internet. Tu vois les dernières données gardées par ton navigateur ; ton classeur, tes quêtes et tes succès restent disponibles.'
+          ? 'Pas de connexion Internet. Tu vois les dernières données gardées par ton navigateur ; tes favoris, tes quêtes et tes succès restent disponibles.'
           : 'La base de cartes TCGdex ne répond pas pour l’instant. Tu vois les dernières données gardées par ton navigateur ; certaines cartes ou cotes peuvent manquer.';
         net.hidden = false;
       };
@@ -318,10 +196,6 @@ const ogImage = new URL(`${base}/og.png`, Astro.site).href;
       showAlerts();
       const idle = (window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
       if (countFavorites()) idle(() => { checkAlerts().catch(() => {}); });
-      const refresh = () => setBadges('nav-count', countCards());
-      refresh();
-      window.addEventListener('holocote:collection', refresh);
-      window.addEventListener('storage', refresh);
 
       // Succès débloqués : petite carte en bas de l'écran, à côté des messages habituels.
       const base = (document.querySelector('link[rel="icon"]')?.getAttribute('href') ?? '/').replace(/[^/]*$/, '');
@@ -387,7 +261,6 @@ const ogImage = new URL(`${base}/og.png`, Astro.site).href;
       checkBadges();
       const cardId = /\/carte\/?$/.test(location.pathname) ? new URLSearchParams(location.search).get('id') : null;
       recordVisit(location.pathname, cardId ?? undefined);
-      window.addEventListener('holocote:collection', checkBadges);
       window.addEventListener('holocote:progress', checkBadges);
       onFavoritesChange(checkBadges);
     </script>
