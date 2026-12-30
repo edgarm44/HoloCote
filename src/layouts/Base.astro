@@ -30,6 +30,7 @@ const ogImage = new URL(`${base}/og.png`, Astro.site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-site-verification" content="3W0CR3b7O3Xsx-wAcqORPSYlS-cBx-9JYPcAN3vEtV8" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {!/\/carte\/?$/.test(Astro.url.pathname) && <link rel="canonical" href={canonical} />}
